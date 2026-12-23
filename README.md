@@ -2,13 +2,13 @@
 
 Turn a webcam feed into four overlapping album covers. Frame part of the picture with your index fingers, then pinch to place a cover. The box stays where you put it while the video inside keeps moving.
 
-**[Download the app](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set.html)** · [Watch the full preview](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Preview.mp4) · [Get the source ZIP](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Source.zip)
+**[Launch Box Set](https://ramahabir.github.io/box-set/)** · [Download the offline app](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set.html) · [Watch the full preview](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Preview.mp4) · [Get the source ZIP](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Source.zip)
 
 [![A green rectangle moves across a portrait, layering sepia, blue and red album-cover effects.](docs/box-set.webp)](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Preview.mp4)
 
 ## Try it in a minute
 
-1. Download **Box-Set.html** and open it in a recent desktop version of Chrome or Edge. The file includes the tracking models, font, sample portrait and soundtrack.
+1. [Open Box Set](https://ramahabir.github.io/box-set/) in a recent desktop version of Chrome or Edge. The first load includes the tracking models, font, sample portrait and soundtrack. For offline use, download **Box-Set.html** and open it locally.
 2. Select **Play sequence** for a 14.47-second demo. The sample portrait lets you try all four effects with your camera off.
 3. Select **Start camera** and allow camera access, or choose **Open file** to use a photo or video.
 4. Drag diagonally across the picture to add a box. Click an artist to apply a particular look. The four most recent boxes stay visible.
