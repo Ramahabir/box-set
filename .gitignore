@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+/Box Set.html
+/Box-Set.html
+/sound/loop.wav

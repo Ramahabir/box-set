@@ -1,0 +1,30 @@
+Google MediaPipe
+================
+
+The MediaPipe Authors supply these components under the Apache License,
+Version 2.0. See LICENSE and NOTICE for terms and credits. The JavaScript
+module, WebAssembly runtime, and three models are unmodified.
+
+MediaPipe Tasks Vision for Web, version 1.5.0
+https://www.npmjs.com/package/@mediapipe/tasks-vision/v/1.5.0
+
+Hand Landmarker, full model, float16, version 1
+https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker
+https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+SHA-256  fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1
+
+Face Landmarker, float16, version 1
+https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker
+https://huggingface.co/litert-community/MediaPipe-FaceLandmarker
+https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+SHA-256  64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff
+
+Selfie Segmenter, landscape model, float16, version 1
+https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter
+https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Landscape
+https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/1/selfie_segmenter_landscape.tflite
+SHA-256  490e9ea734313e0de10fa0cd9e3c6133e36ea4db2b7a49bde9ef019f72796b8e
+
+MediaPipe Tasks privacy notice
+https://goo.gle/mediapipe-privacy

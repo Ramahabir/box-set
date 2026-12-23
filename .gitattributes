@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.task binary
+*.tflite binary
+*.wasm binary
+*.ttf binary
+*.png binary
+*.webp binary
+*.mp3 binary
+hands/mediapipe/** -text linguist-vendored
+fonts/** -text linguist-vendored
