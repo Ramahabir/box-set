@@ -5,7 +5,6 @@ root=Path(__file__).resolve().parent
 app=root/'app'
 mp=root/'hands'/'mediapipe'
 files={
- 'sample':(root/'portrait.png','image/png'),
  'font':(root/'fonts'/'DMSerifDisplay-Regular.ttf','font/ttf'),
  'song':(root/'sound'/'loop.mp3','audio/mpeg'),
  'worker':(app/'tracking.js','text/javascript'),

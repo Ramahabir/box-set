@@ -40,12 +40,10 @@ class Tracker {
     }catch(e){this.error(e)}
  }
 }
-async function intro(){
+async function loadFont(){
  const font=new FontFace('Silk','url('+asset('font')+')');
  document.fonts.add(font);
- const photo=new Image();photo.src=asset('sample');
- await Promise.all([photo.decode(),font.load().catch(()=>{})]);
- return photo;
+ await font.load().catch(()=>{});
 }
 function pose(f){
  if(!f)return null;

@@ -2,16 +2,16 @@
 
 Turn a webcam feed into four overlapping album covers. Frame part of the picture with your index fingers, then pinch to place a cover. The box stays where you put it while the video inside keeps moving.
 
-**[Launch Box Set](https://ramahabir.github.io/box-set/)** · [Download the offline app](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set.html) · [Watch the full preview](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Preview.mp4) · [Get the source ZIP](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Source.zip)
-
-[![A green rectangle moves across a portrait, layering sepia, blue and red album-cover effects.](docs/box-set.webp)](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Preview.mp4)
+**[Launch Box Set](https://ramahabir.github.io/box-set/)** · [Download the offline app](https://github.com/Ramahabir/box-set/releases/download/v1.1.0/Box-Set.html) · [Get the source ZIP](https://github.com/Ramahabir/box-set/releases/download/v1.1.0/Box-Set-Source.zip) · [Watch the v1.0 effects preview](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Preview.mp4)
 
 ## Try it in a minute
 
-1. [Open Box Set](https://ramahabir.github.io/box-set/) in a recent desktop version of Chrome or Edge. The first load includes the tracking models, font, sample portrait and soundtrack. For offline use, download **Box-Set.html** and open it locally.
-2. Select **Play sequence** for a 14.47-second demo. The sample portrait lets you try all four effects with your camera off.
-3. Select **Start camera** and allow camera access, or choose **Open file** to use a photo or video.
-4. Drag diagonally across the picture to add a box. Click an artist to apply a particular look. The four most recent boxes stay visible.
+1. [Open Box Set](https://ramahabir.github.io/box-set/) in a recent version of Chrome or Edge. For offline use, download **Box-Set.html** and open it locally.
+2. Select **Start camera** and allow camera access. The effects and recording controls appear with your video.
+3. Drag diagonally across the picture to add a box, or select an artist to apply a particular look. The four most recent boxes stay visible.
+4. Select **Play sequence** to try all four effects in about 14 seconds. **Stop camera** returns you to the opening screen.
+
+To use a local photo or video with your camera off, drag it onto the page. Select **Close media** when you're done.
 
 ## Use your hands
 
@@ -40,7 +40,7 @@ Imported videos loop silently and crop to fill the 16∶9 frame. Use the music n
 | **Z** / **R** | Undo the last box / clear all boxes |
 | **P** / **M** | Play or stop the sequence / toggle music |
 | **S** / **V** | Save a still / start or stop recording |
-| **F** / **H** | Toggle full screen / open help |
+| **F** | Toggle full screen |
 
 ## Run from source
 
@@ -52,7 +52,7 @@ cd box-set
 python serve.py
 ```
 
-The first run builds **Box Set.html** and opens it in your browser. Press **Ctrl+C** in the terminal to stop the server. After editing the source, rebuild with `python build.py` and restart the server. Run `node unit.cjs` to check cue timing, gestures and motion tracking.
+The first run builds **Box Set.html** and opens it in your browser. Press **Ctrl+C** in the terminal to stop the server. After editing the source, rebuild with `python build.py` and restart the server. Run `node unit.cjs` to check cue timing, gestures and motion tracking. Run `node test-startup.cjs "Box Set.html"` to check the opening screen and embedded assets.
 
 ### How it works
 
@@ -65,6 +65,6 @@ The first run builds **Box Set.html** and opens it in your browser. Press **Ctrl
 
 Camera access starts only when you request it. Box Set processes frames and local files in your browser and never requests your microphone. Select **Stop camera** to release the webcam.
 
-Inspired by [Will’s TouchDesigner performance](https://www.tiktok.com/@3.27wx/video/7721792636167671071). This browser implementation uses an AI-generated sample portrait, custom artwork and an instrumental called *Velvet Hours*.
+Inspired by [Will’s TouchDesigner performance](https://www.tiktok.com/@3.27wx/video/7721792636167671071). Box Set includes custom artwork and an instrumental called *Velvet Hours*.
 
 See [MediaPipe model credits](hands/mediapipe/ATTRIBUTION.txt), [Apache 2.0](hands/mediapipe/LICENSE), [third-party notices](hands/mediapipe/NOTICE) and the [DM Serif Display font license](fonts/OFL.txt).

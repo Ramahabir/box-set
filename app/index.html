@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#101011">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; object-src 'none'; media-src blob: data:; img-src blob: data:; font-src blob: data:">
 <title>Box Set · Live album covers</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 32'%3E%3Cpath stroke='%23c0f897' fill='none' stroke-width='2.5' d='M2 8H27V30H2ZM9 2H34V24H9Z'/%3E%3C/svg%3E">
 <style>/*STYLES*/</style>
 </head>
 <body>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="i-camera" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="13" height="13" rx="2.5"/><path d="m15.5 10 5.8-3.5v11L15.5 14"/></symbol>
-<symbol id="i-import" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
 <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9.5 4-6 6 6 6M4 10h10q6 0 6 6v3"/></symbol>
 <symbol id="i-clear" viewBox="0 0 24 24"><path d="M5 10a8 8 0 1 1 1 7M5 4v6h6"/></symbol>
 <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
@@ -21,28 +21,20 @@
 <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="5.75" cy="17.5" rx="3.25" ry="2.6"/><ellipse cx="16.75" cy="15.5" rx="3.25" ry="2.6"/></symbol>
 <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13 1 5 5m-5 0 5-5"/></symbol>
 <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13 0q3 3 0 6m3-9q5 6 0 12"/></symbol>
-<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.1"/><path d="M9.4 9a2.7 2.7 0 1 1 4.1 2.4q-1.5.7-1.5 2.1m0 3.4v.1"/></symbol>
 <symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
-<symbol id="i-grab" viewBox="0 0 24 24"><path d="M7 10V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v6-4a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-13 3l-3-6a1.6 1.6 0 0 1 3-1l1 2Z"/></symbol>
 </defs></svg>
 <main>
 <header>
-  <div class="brand"><svg viewBox="0 0 35 31" aria-hidden="true"><path d="M2 7H25V29H2Z M10 2H33V24H10Z"/></svg>Box Set</div>
-  <div class="tools">
-    <button id="help" class="bare" title="How to use Box Set (?)" aria-label="Help"><svg><use href="#i-help"/></svg></button>
-    <button id="upload" title="Use a local video or photo" aria-label="Open video or photo"><svg><use href="#i-import"/></svg><span>Open file</span></button>
-    <button id="camera" class="primary"><svg><use href="#i-camera"/></svg><span>Start camera</span></button>
-  </div>
+  <h1 class="brand"><svg viewBox="0 0 36 32" aria-hidden="true"><rect x="2" y="8" width="25" height="22" rx="2.5"/><rect x="9" y="2" width="25" height="22" rx="2.5"/></svg>Box Set</h1>
+  <button id="camera" class="primary"><svg><use href="#i-camera"/></svg><span>Start camera</span></button>
 </header>
-<div id="studio">
+<div id="studio" hidden>
  <div class="stage">
-    <canvas id="screen" width="1280" height="720" aria-label="Live output. Drag a rectangle here to add an album effect."></canvas>
-    <div id="loading">Loading Box Set…</div>
-    <div id="tag"><i></i><span>Sample photo</span><button id="exitInput" aria-label="Return to sample" title="Return to sample" hidden><svg><use href="#i-close"/></svg></button></div>
+    <canvas id="screen" width="1280" height="720" aria-label="Live album effects"></canvas>
     <div id="clock" hidden><i></i><span>00:00</span></div>
-    <div id="toast" role="status" hidden></div>
+
     <div class="transport">
-      <button id="play" class="bare" title="Play the 14-second sequence (P)"><svg><use href="#i-play"/></svg><span>Play sequence</span></button>
+      <button id="play" class="bare" aria-label="Play sequence" title="Play the 14-second sequence (P)"><svg><use href="#i-play"/></svg><span>Play sequence</span></button>
       <div class="time" id="time">0:00</div>
       <input id="scrub" aria-label="Sequence position" type="range" min="0" max="14.466667" step="0.01" value="0">
       <div class="time">0:14</div>
@@ -52,12 +44,12 @@
     </div>
  </div>
 </div>
-<div class="console">
+<div id="controls" class="console" hidden>
   <div id="presets" aria-label="Album looks">
-   <button class="preset" data-kind="0" title="Apply Silk Sonic (1)"><canvas width="124" height="124"></canvas><span>Silk Sonic</span></button>
-   <button class="preset" data-kind="1" title="Apply Steve Lacy (2)"><canvas width="124" height="124"></canvas><span>Steve Lacy</span></button>
-   <button class="preset" data-kind="2" title="Apply Daniel Caesar (3)"><canvas width="124" height="124"></canvas><span>Daniel Caesar</span></button>
-   <button class="preset" data-kind="3" title="Apply Justin Bieber (4)"><canvas width="124" height="124"></canvas><span>Justin Bieber</span></button>
+   <button class="preset" data-kind="0" title="Apply Silk Sonic (1)"><i aria-hidden="true"></i><span>Silk Sonic</span></button>
+   <button class="preset" data-kind="1" title="Apply Steve Lacy (2)"><i aria-hidden="true"></i><span>Steve Lacy</span></button>
+   <button class="preset" data-kind="2" title="Apply Daniel Caesar (3)"><i aria-hidden="true"></i><span>Daniel Caesar</span></button>
+   <button class="preset" data-kind="3" title="Apply Justin Bieber (4)"><i aria-hidden="true"></i><span>Justin Bieber</span></button>
   </div>
   <div class="actions">
     <button id="undo" class="bare" title="Undo last box (Z)" aria-label="Undo"><svg><use href="#i-undo"/></svg></button>
@@ -66,28 +58,25 @@
     <button id="record" title="Record output (V)"><i></i><span>Record</span></button>
   </div>
 </div>
-<footer><span id="hint">Drag a box to layer the next look, or pick an artist.</span><span id="track"></span></footer>
+  <div id="toast" role="status" hidden></div>
 </main>
-<dialog id="instructions">
-  <button data-close class="bare close" aria-label="Close help"><svg><use href="#i-close"/></svg></button>
-  <h2>Live album covers</h2>
-  <p><b>Start camera</b> and put both index fingertips in view. They mark opposite corners of the green box. Hold them still for a moment or pinch your thumb and index finger together on either hand. Move the corners to make the next box.</p>
-  <p><b>Drag on the picture</b> to draw a box with your mouse or finger. Click an artist to apply that look. Each box keeps showing the live picture. The last four stay visible.</p>
-  <p><b>Play sequence</b> runs the four looks on your current source. On camera, move your face from center to right, then left and right again to meet the boxes. Open a video or photo to use your own. The music note lets you choose a song. Video input is silent.</p>
-  <p><b>Record</b> saves the picture and any playing music. The controls stay out of the recording. Press Record again to save.</p>
-  <div class="keys"><span><kbd>1–4</kbd> Apply look</span><span><kbd>Space</kbd> Place box</span><span><kbd>Z</kbd> Undo</span><span><kbd>R</kbd> Clear</span><span><kbd>P</kbd> Sequence</span><span><kbd>F</kbd> Full screen</span><span><kbd>M</kbd> Music</span><span><kbd>V</kbd> Record</span></div>
-  <p class="note">All processing stays on your device. The camera and microphone are off at launch. Box Set never uses your microphone.</p>
-  <a id="credits" target="_blank" rel="noopener">Software and font licenses</a>
-</dialog>
 <dialog id="songs">
   <button data-close class="bare close" aria-label="Close music"><svg><use href="#i-close"/></svg></button>
   <h2>Soundtrack</h2>
   <p id="songTitle">Velvet Hours · Original instrumental</p>
-  <div class="pair"><button id="ownSong" class="primary">Open audio file</button><button id="restore">Use original loop</button></div>
-  <p class="note">Your track starts at the beginning when you play the sequence. Turn music off with M.</p>
+  <div class="pair"><button id="ownSong" class="primary">Choose track</button><button id="restore">Reset track</button></div>
+  <a id="credits" target="_blank" rel="noopener">Software and font licenses</a>
 </dialog>
-<input hidden id="file" type="file" accept="image/*,video/*">
 <input hidden id="songFile" type="file" accept="audio/*">
+<script>
+// Remember an early click while the embedded tracking models download.
+let startRequested=false;
+document.getElementById('camera').onclick=function(){
+  startRequested=true;
+  this.disabled=true;
+  this.querySelector('span').textContent='Connecting…';
+};
+</script>
 <script>
 'use strict';
 /*APP*/

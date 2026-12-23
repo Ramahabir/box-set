@@ -3,10 +3,11 @@ const tiny=surface(640,360),small=tiny.getContext('2d',{alpha:false,willReadFreq
 const low=surface(480,270),lowCtx=low.getContext('2d',{alpha:false,willReadFrequently:true});
 const seg=surface(320,180),segCtx=seg.getContext('2d',{alpha:false,willReadFrequently:true});
 const presets=Array.from(document.querySelectorAll('.preset'));
-const names=presets.map(el=>el.textContent.trim()),gesture=new Gesture(),motionEstimator=new Motion();
-let photo,render,detectors={},model='loading',mode='sample',video=null,stream=null,externalURL='',rev=0,seq=0;
-let exposure=1,mask,head,faceAt=0,manual=null,dragStart=null,down=false,noteTimer,thumbs=false;
-let layers=[{kind:0,box:standard[0]}],running=false,timeline=0,began=0,guide=null;
+const main=document.querySelector('main'),gesture=new Gesture(),motionEstimator=new Motion();
+let render,detectors={},mode='idle',video=null,stream=null,externalURL='',rev=0,seq=0;
+let exposure=1,mask,head,faceAt=0,manual=null,dragStart=null,down=false,noteTimer;
+let layers=[],running=false,timeline=0,began=0,guide=null;
+let animation=0,requestId=0;
 let clipTime=-1,lastPaint=-Infinity,recorder=null,clipStarted=0;
 const track=new Audio();track.preload='auto';track.loop=true;track.volume=.72;
 let mixer,audioBus,audioLink,soundOn=false,ownURL='';
@@ -19,28 +20,18 @@ function notify(text,length=2700){
 }
 function stamp(t,minutes=false){return String(Math.floor(t/60)).padStart(minutes?2:1,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function status(){
-  const next=names[((layers.at(-1)?.kind??-1)+1)%4];
-  const motion=mode==='camera'||mode==='video';
-  $('tag').classList.toggle('on',motion);
-  label('tag',({camera:'Live camera',video:'Video',photo:'Photo',sample:'Sample photo'})[mode]);
-  $('exitInput').hidden=mode==='sample';
-  label('camera',mode==='camera'?'Stop camera':'Start camera');
-  icon('camera',mode==='camera'?'stop':'camera');
+  const active=mode!=='idle';
+  main.classList.toggle('live',active);
+  stage.hidden=$('controls').hidden=!active;
+  label('camera',mode==='camera'?'Stop camera':active?'Close media':'Start camera');
+  icon('camera',active?'stop':'camera');
   $('undo').disabled=$('clear').disabled=!layers.length&&!running&&!timeline;
-  $('hint').textContent=running?'Playing all four looks. Draw a box to take over.':motion&&model==='ready'?
-    'Frame with two index fingers. Hold still or pinch to place.':'Drag a box for '+next+', or pick an artist.';
-  const note=$('track');note.classList.remove('live');
-  if(motion&&model==='ready'){
-    note.textContent=gesture.preview?'Two hands detected':'Waiting for two hands';
-    note.classList.toggle('live',!!gesture.preview);
-  }else if(model==='failed')note.textContent='Mouse mode';
-  else if(motion)note.textContent='Starting tracking…';
-  else note.textContent='Camera off';
   presets.forEach((el,i)=>{
     const active=layers.at(-1)?.kind===i;
     el.classList.toggle('current',active);el.setAttribute('aria-pressed',String(active));
   });
   icon('play',running?'stop':'play');label('play',running?'Stop sequence':'Play sequence');
+  $('play').setAttribute('aria-label',running?'Stop sequence':'Play sequence');
   $('play').title=(running?'Stop':'Play')+' the 14-second sequence (P)';
 }
 function updateTime(){
@@ -48,7 +39,7 @@ function updateTime(){
   $('scrub').style.setProperty('--p',(100*timeline/duration)+'%');
 }
 function changeSequence(t){
-  const state=sequence(Math.min(t,duration-.0001),mode==='sample'||mode==='photo');
+  const state=sequence(Math.min(t,duration-.0001),mode==='photo');
   const old=layers.length,before=layers.at(-1)?.kind;
   layers=state.layers;guide=state.guide;timeline=t;updateTime();
   if(old!==layers.length||before!==layers.at(-1)?.kind)status();
@@ -82,35 +73,23 @@ function place(idx){
   pushBox(idx,shape);
 }
 function updateTracker(msg,kind){
-  if(msg.ready){
-    if(kind==='hands')model='ready';
-    status();return
-  }
-  if(msg.seq!==seq)return;
-  if(msg.mask){
-    mask=msg.mask;
-    if(!thumbs&&mode==='sample')makeThumbs();
-  }
+  if(msg.ready||msg.seq!==seq||mode==='idle')return;
+  if(msg.mask)mask=msg.mask;
   if(kind==='face'){
-    if(msg.light&&mode!=='sample')exposure=exposure*.85+msg.light*.15;
+    if(msg.light)exposure=exposure*.85+msg.light*.15;
     const f=pose(msg.face);
     if(video&&f){const xy=motionEstimator.advance(f,msg.time);f[0]=xy[0];f[1]=xy[1]}
     if(f){head=head&&Math.abs(head[0]-f[0])<.08?mix(head,f,.74):f;faceAt=now()}
     else if(now()-faceAt>400)head=null;
   }
   if(kind==='hands'&&(mode==='camera'||mode==='video')){
-    const had=!!gesture.preview;
     const committed=gesture.observe(motionEstimator.setTips(msg.hands,msg.time),now());
-    if(had!==!!gesture.preview)status();
     if(!running&&!down&&committed)nextBox(committed);
   }
 }
 function trackerError(kind,err){
   console.warn(kind+' tracking unavailable',err);
-  if(kind==='hands')model='failed';
-  if(mode==='sample'&&!thumbs)makeThumbs();
-  if(mode==='camera'||mode==='video')notify(kind==='hands'?'Hand tracking unavailable. Drag boxes to use the effects.':'Using simplified portrait effects.',5500);
-  status();
+  if(mode!=='idle')notify(kind==='hands'?'Hand tracking unavailable. Drag to add a box.':'Using simplified effects.',4200);
 }
 function checkFrame(t){
   const {hands,face,segment}=detectors;
@@ -136,27 +115,18 @@ function checkFrame(t){
     segment.send(seg,t,rev,seq);
   }
 }
-function makeThumbs(){
-  thumbs=true;
-  for(let i=0;i<4;i++){
-    const box=i===0?[.324,.125,.36,.64]:[.329,.13,.35,.6222];
-    render(src,rev,[{kind:i,box}],null,0,mask,head,1);
-    const el=presets[i].querySelector('canvas'),ctx=el.getContext('2d');
-    ctx.imageSmoothingQuality='high';ctx.drawImage(output,box[0]*W,box[1]*H,box[2]*W,box[3]*H,0,0,el.width,el.height);
-  }
-}
 function drawMedia(input,mirror=false){
   const w=input.videoWidth||input.naturalWidth,h=input.videoHeight||input.naturalHeight;
   if(!w||!h)return;
   let rate=Math.max(W/w,H/h);
   p.save();
   if(mirror){p.translate(W,0);p.scale(-1,1)}
-  if(input===photo)p.drawImage(input,196,80,1280,720,0,0,W,H);
-  else p.drawImage(input,(W-w*rate)*.5,(H-h*rate)*.5,w*rate,h*rate);
+  p.drawImage(input,(W-w*rate)*.5,(H-h*rate)*.5,w*rate,h*rate);
   p.restore();rev++;
 }
 function frameLoop(t){
-  requestAnimationFrame(frameLoop);
+  if(mode==='idle')return;
+  animation=requestAnimationFrame(frameLoop);
   const still=!running&&!video&&!recorder&&!down;
   if(t-lastPaint<(still?75:1000/32)&&t>=lastPaint)return;
   lastPaint=t;
@@ -170,12 +140,17 @@ function frameLoop(t){
   }
   if(video)motionEstimator.step(src,t,rev);
   checkFrame(t);
-  if(gesture.preview&&t-gesture.last>1000){gesture.preview=null;status()}
+  if(gesture.preview&&t-gesture.last>1000)gesture.preview=null;
   const box=down?manual:guide||gesture.preview;
   render(src,rev,layers,box,t,mask,head,exposure);
   if(recorder?.state==='recording'){const value=stamp(Math.max(0,(t-clipStarted)/1000),true);if(value!==$('clock').querySelector('span').textContent)label('clock',value)}
 }
 function forgetMedia(){
+  cancelAnimationFrame(animation);lastPaint=-Infinity;
+  if(recorder?.state==='recording')recorder.stop();
+  if(soundOn)setSound(false);
+  $('toast').hidden=true;
+  $('songs').close();
   seq++;motionEstimator.reset();mask=head=null;exposure=1;gesture.clear();clipTime=-1;
   if(stream)for(const tr of stream.getTracks())tr.stop();
   stream=null;
@@ -183,45 +158,78 @@ function forgetMedia(){
   if(externalURL)URL.revokeObjectURL(externalURL);externalURL='';
 }
 function swap(newMode,media,url='',cameraStream=null){
-  if(running&&soundOn)setSound(false);
+  requestId++;$('camera').disabled=false;
   forgetMedia();mode=newMode;stream=cameraStream;externalURL=url;
-  stopSequence(true);layers=[];manual=dragStart=null;down=false;
-  if(mode==='sample'||mode==='photo'){
-    drawMedia(media);layers=[{kind:0,box:standard[0]}];
-    if(mode==='sample')head=[.506,.411,248,.158];
-  }else{video=media;drawMedia(video,mode==='camera')}
-  if(stream)stream.getVideoTracks()[0].onended=()=>{if(stream===cameraStream){swap('sample',photo);notify('Camera disconnected.')}};
-  status();wake();
+  layers=[];manual=dragStart=null;down=false;stopSequence(true);
+  if(mode==='idle'){
+    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+    for(const detector of Object.values(detectors))detector.worker.terminate();
+    detectors={};
+    p.clearRect(0,0,W,H);
+    if(render)render(src,++rev,[],null,0,null,null,1);
+    return;
+  }
+  if(mode!=='photo')video=media;
+  drawMedia(media,mode==='camera');
+  if(stream)stream.getVideoTracks()[0].onended=()=>{
+    if(stream===cameraStream){swap('idle');notify('Camera disconnected.')}
+  };
+  frameLoop(now());
+  for(const kind of ['hands','face','segment']){
+    if(detectors[kind])continue;
+    try{detectors[kind]=new Tracker(kind,updateTracker,trackerError)}catch(e){trackerError(kind,e)}
+  }
 }
 function mediaNode(){
   const v=document.createElement('video');v.playsInline=true;v.loop=true;v.muted=true;return v;
 }
+let preparing;
+function prepare(){
+  if(!preparing)preparing=loadFont().then(()=>{
+    track.src=asset('song');
+    const art=[silkPrint(),redPrint(),...geminiPrint()];
+    render=webRenderer(output,art)||softwareRenderer(output,art);
+  }).catch(e=>{preparing=null;throw e});
+  return preparing;
+}
 async function camera(){
-  if(mode==='camera'){swap('sample',photo);return}
-  if(!navigator.mediaDevices?.getUserMedia){notify('Open this file in Chrome or Edge to use the camera.',5200);return}
+  if(mode!=='idle'){swap('idle');return}
+  if(!navigator.mediaDevices?.getUserMedia){notify('Camera access is unavailable in this browser.',5200);return}
+  const id=++requestId;
   let s;
-  $('camera').disabled=true;label('camera','Connecting…');
+  $('toast').hidden=true;$('camera').disabled=true;label('camera','Connecting…');
   try{
     s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user',frameRate:{ideal:30}},audio:false});
-    const v=mediaNode();v.srcObject=s;await v.play();swap('camera',v,'',s);
-    notify('Hold both index fingers up. Keep the box steady to place it.',4300);
+    if(id!==requestId)return;
+    const v=mediaNode();v.srcObject=s;
+    await Promise.all([v.play(),prepare()]);
+    if(id===requestId)swap('camera',v,'',s);
   }catch(err){
-    if(s)s.getTracks().forEach(tr=>tr.stop());
-    const message=err.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in the browser to try again.':err.name==='NotFoundError'?'No camera found. Open a video or use the sample.':'Camera unavailable. Close other camera apps and try again.';
+    if(id!==requestId)return;
+    const message=err.name==='NotAllowedError'?'Allow camera access in your browser and try again.':err.name==='NotFoundError'?'No camera found. Connect one and try again.':'Camera unavailable. Close other camera apps and try again.';
     notify(message,5300);
-  }finally{$('camera').disabled=false;status()}
+  }finally{
+    if(s&&stream!==s)s.getTracks().forEach(tr=>tr.stop());
+    if(id===requestId){$('camera').disabled=false;status()}
+  }
 }
 async function openMedia(file){
-  if(!file)return;
-  if(file.type.startsWith('audio/'))return chooseSong(file);
-  const url=URL.createObjectURL(file);
+  if(!file||$('camera').disabled)return;
+  if(file.type.startsWith('audio/')){
+    if(mode!=='idle')chooseSong(file);
+    return;
+  }
+  const url=URL.createObjectURL(file),id=++requestId;
+  const still=file.type.startsWith('image/'),media=still?new Image():mediaNode();
   try{
-    if(file.type.startsWith('image/')){
-      const img=new Image();img.src=url;await img.decode();swap('photo',img,url);
-    }else{
-      const v=mediaNode();v.src=url;await v.play();swap('video',v,url);
-    }
-  }catch(e){URL.revokeObjectURL(url);notify('Could not open that file. Try a JPEG, PNG, MP4 or WebM.',4300)}
+    media.src=url;
+    await Promise.all([still?media.decode():media.play(),prepare()]);
+    if(id===requestId)swap(still?'photo':'video',media,url);
+  }catch(e){
+    if(id===requestId)notify('Could not open that file. Try a JPEG, PNG, MP4 or WebM.',4300);
+  }finally{
+    if(externalURL!==url){if(!still)media.pause();URL.revokeObjectURL(url)}
+  }
 }
 let userMuted=false;
 function connectAudio(){
@@ -306,7 +314,7 @@ function dialog(name){
   const d=$(name);
   if(document.fullscreenElement)stage.append(d);
   else document.body.append(d);
-  if(name==='instructions')$('credits').href=asset('credits');
+  $('credits').href=asset('credits');
   d.showModal();
 }
 function pointer(e){
@@ -314,14 +322,12 @@ function pointer(e){
   return [clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height)];
 }
 function bind(){
-  $('camera').onclick=camera;$('exitInput').onclick=()=>swap('sample',photo);
-  $('help').onclick=()=>dialog('instructions');$('music').onclick=()=>dialog('songs');
+  $('camera').onclick=camera;$('music').onclick=()=>dialog('songs');
   for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
   for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{
     const r=d.getBoundingClientRect();
     if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close();
   });
-  $('upload').onclick=()=>$('file').click();$('file').onchange=e=>{openMedia(e.target.files[0]);e.target.value=''};
   $('ownSong').onclick=()=>$('songFile').click();$('songFile').onchange=e=>{if(e.target.files[0])chooseSong(e.target.files[0]);e.target.value=''};
   $('restore').onclick=()=>chooseSong(null);
   $('sound').onclick=toggleSound;$('full').onclick=full;$('play').onclick=playSequence;
@@ -350,32 +356,22 @@ function bind(){
   output.addEventListener('pointercancel',()=>{down=false;manual=dragStart=null});
   window.addEventListener('dragover',e=>e.preventDefault());
   window.addEventListener('drop',e=>{e.preventDefault();openMedia(e.dataTransfer.files[0])});
-  document.addEventListener('fullscreenchange',wake);
+  document.addEventListener('fullscreenchange',()=>{
+    (document.fullscreenElement||main).append($('toast'));wake();
+  });
   document.addEventListener('pointermove',wake);
   document.addEventListener('pointerdown',wake);
   window.addEventListener('keydown',e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||document.querySelector('dialog[open]'))return;
+    if(mode==='idle'||e.altKey||e.ctrlKey||e.metaKey||e.repeat||document.querySelector('dialog[open]'))return;
     const k=e.key.toLowerCase();
     const shortcuts={
       ' ':()=>nextBox(valid(gesture.preview)?gesture.preview:standard[((layers.at(-1)?.kind??-1)+1)%4]),
       z:()=>undo(),r:()=>undo(true),p:playSequence,f:full,s:snapshot,v:record,m:toggleSound,
-      '?':()=>dialog('instructions'),h:()=>dialog('instructions'),
     };
     if(k>='1'&&k<='4'&&k.length===1)place(Number(k)-1);
     else if(Object.hasOwn(shortcuts,k)){e.preventDefault();shortcuts[k]()}
   });
-  window.addEventListener('pagehide',()=>{stream?.getTracks().forEach(t=>t.stop());track.pause()});
+  window.addEventListener('pagehide',()=>swap('idle'));
 }
-async function launch(){
-  photo=await intro();track.src=asset('song');
-  const art=[silkPrint(),redPrint(),...geminiPrint()];
-  render=webRenderer(output,art)||softwareRenderer(output,art);
-  drawMedia(photo);head=[.506,.411,248,.158];
-  makeThumbs();thumbs=false;
-  render(src,rev,layers,null,0,null,head,1);
-  $('loading').hidden=true;bind();status();requestAnimationFrame(frameLoop);
-  for(const kind of ['hands','face','segment']){
-    try{detectors[kind]=new Tracker(kind,updateTracker,trackerError)}catch(e){trackerError(kind,e)}
-  }
-}
-launch().catch(e=>{console.error(e);$('loading').textContent='Box Set could not start. Please open in Chrome or Edge.'});
+bind();status();
+if(startRequested){$('camera').disabled=false;camera()}

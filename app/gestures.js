@@ -42,7 +42,7 @@ class Gesture {
 const duration=14+14/30;
 const cues=[1.38,4.92,8.20,11.59];
 const stageBoxes=[[.255,.104,.531,.708],[.537,.083,.328,.725],[.186,.115,.461,.652],[.54,.029,.358,.708]];
-// The sample stays centered. Shift the side boxes inward so it can model each look.
+// Use a tighter layout for still images dropped onto the stage.
 const stillBoxes=[[.255,.104,.531,.708],[.377,.081,.351,.725],[.186,.115,.461,.652],[.418,.04,.358,.708]];
 function sequence(t,still){
   const stamps=still?stillBoxes:stageBoxes;
