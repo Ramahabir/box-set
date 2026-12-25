@@ -128,7 +128,8 @@ class Motion {
     }
     if(head&&t-faceAt<460){
       const [x,y]=this.advance(head,prev.time);
-      head=[x,y,head[2],head[3]];
+      head[0]=x;
+      head[1]=y;
     }
   }
 }

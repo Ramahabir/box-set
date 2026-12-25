@@ -12,6 +12,9 @@
 <body>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="i-camera" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="13" height="13" rx="2.5"/><path d="m15.5 10 5.8-3.5v11L15.5 14"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24">
+  <path d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3M3.34 7l17.32 10M3.57 10.6l4.1-1.1-1.1-4.1m10.86 13.2-1.1-4.1 4.1-1.1M3.34 17 20.66 7M6.57 18.6l1.1-4.1-4.1-1.1m16.86-2.8-4.1-1.1 1.1-4.1"/>
+</symbol>
 <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9.5 4-6 6 6 6M4 10h10q6 0 6 6v3"/></symbol>
 <symbol id="i-clear" viewBox="0 0 24 24"><path d="M5 10a8 8 0 1 1 1 7M5 4v6h6"/></symbol>
 <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
@@ -52,6 +55,9 @@
    <button class="preset" data-kind="3" title="Apply Justin Bieber (4)"><i aria-hidden="true"></i><span>Justin Bieber</span></button>
   </div>
   <div class="actions">
+    <button id="christmas" aria-pressed="false" aria-label="Christmas" title="Toggle snow and Santa hat (C)">
+      <svg aria-hidden="true"><use href="#i-snow"/></svg><span>Christmas</span>
+    </button>
     <button id="undo" class="bare" title="Undo last box (Z)" aria-label="Undo"><svg><use href="#i-undo"/></svg></button>
     <button id="clear" class="bare" title="Clear boxes (R)" aria-label="Clear boxes"><svg><use href="#i-clear"/></svg></button>
     <button id="snapshot" class="bare" title="Save still (S)" aria-label="Save still"><svg><use href="#i-photo"/></svg></button>

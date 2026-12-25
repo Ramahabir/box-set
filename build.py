@@ -5,6 +5,7 @@ root=Path(__file__).resolve().parent
 app=root/'app'
 mp=root/'hands'/'mediapipe'
 files={
+ 'hat':(app/'santa-hat.png','image/png'),
  'font':(root/'fonts'/'DMSerifDisplay-Regular.ttf','font/ttf'),
  'song':(root/'sound'/'loop.mp3','audio/mpeg'),
  'worker':(app/'tracking.js','text/javascript'),
@@ -24,7 +25,7 @@ def pack():
   return 'const BIN='+json.dumps(asset_data,separators=(',',':'))+';'
 def build(destination,debug=''):
   out=text('index.html').replace('/*STYLES*/',text('main.css'))
-  sources=['assets.js','print.js','render.js','gestures.js','main.js']
+  sources=['assets.js','print.js','render.js','gestures.js','christmas.js','main.js']
   js='\n'.join(text(f) for f in sources)
   out=out.replace('/*APP*/',pack()+'\n'+js+'\n'+debug)
   Path(destination).write_text(out,encoding='utf-8')

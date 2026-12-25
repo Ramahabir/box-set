@@ -9,7 +9,8 @@ const fragment=`#version 300 es
 precision highp float;
 in vec2 uv;
 out vec4 outputPixel;
-uniform sampler2D footage,mask,title,changes,glasses,split;
+uniform sampler2D footage,mask,title,changes,glasses,split,overlay;
+uniform bool hasOverlay;
 uniform vec4 boxes[4],guide,head;
 uniform int kinds[4],count,hasMask;
 uniform float seed,exposure;
@@ -89,6 +90,7 @@ void main(){
      }
    }
  }
+ if(hasOverlay)col=over(col,texture(overlay,uv));
  if(guide.z>0.){
    vec2 r=(abs(uv-guide.xy-.5*guide.zw)-.5*guide.zw)*dim;
    float e=abs(max(r.x,r.y));
@@ -110,21 +112,22 @@ function webRenderer(canvas,art){
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.viewport(0,0,W,H);
- const u=Object.fromEntries(['footage','mask','title','changes','glasses','split','count','kinds','boxes','guide','seed','head','hasMask','exposure'].map(key=>[key,gl.getUniformLocation(program,key)]));
- const textures=['footage','mask','title','changes','glasses','split'].map((key,i)=>{
+ const samplers=['footage','mask','title','changes','glasses','split','overlay'];
+ const u=Object.fromEntries([...samplers,'count','kinds','boxes','guide','seed','head','hasMask','hasOverlay','exposure'].map(key=>[key,gl.getUniformLocation(program,key)]));
+ samplers.forEach((key,i)=>{
    gl.activeTexture(gl.TEXTURE0+i);let t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
    gl.uniform1i(u[key],i);
-   if(i>1)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,art[i-2]);
+   if(key==='overlay')gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,W,H);
+   else if(i>1)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,art[i-2]);
    if(i===1)gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array([255]));
-   return t;
  });
  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
  let prevMask,srcTime=-1;
- return (src,revision,layers,guide,time,mask,head,exposure)=>{
+ return (src,revision,layers,guide,time,mask,head,exposure,overlay)=>{
     if(revision!==srcTime){
       gl.activeTexture(gl.TEXTURE0);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
@@ -135,8 +138,13 @@ function webRenderer(canvas,art){
       gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,mask.width,mask.height,0,gl.RED,gl.UNSIGNED_BYTE,mask.pixels);
       prevMask=mask;
     }
+    if(overlay){
+      gl.activeTexture(gl.TEXTURE0+samplers.indexOf('overlay'));
+      gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,overlay);
+    }
+    gl.uniform1i(u.hasOverlay,overlay?1:0);
     gl.uniform1i(u.hasMask,mask?1:0);
-    gl.uniform4fv(u.head,head||[0,0,0,0]);
+    gl.uniform4fv(u.head,head?head.slice(0,4):[0,0,0,0]);
     gl.uniform1f(u.seed,Math.floor(time*.023)%1024);
     gl.uniform1f(u.exposure,exposure);
     gl.uniform1i(u.count,layers.length);
@@ -154,7 +162,7 @@ function softwareRenderer(canvas,art){
  const scratch=surface(W,H),p=scratch.getContext('2d',{willReadFrequently:true});
  const tints=[[84,49,42],[202,149,94]];
  let last=-1,img;
- return (src,revision,layers,guide,time,mask,head,exposure)=>{
+ return (src,revision,layers,guide,time,mask,head,exposure,overlay)=>{
    if(last!==revision){p.drawImage(src,0,0);img=p.getImageData(0,0,W,H);last=revision}
    const data=img.data;
    ctx.drawImage(src,0,0);
@@ -178,6 +186,7 @@ function softwareRenderer(canvas,art){
      if(kind===0||kind===3)ctx.drawImage(art[kind===0?0:1],x,y,w,h);
      if(kind===1&&head){const [a,b,s,r]=head;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.translate(a*W,b*H);ctx.rotate(r);ctx.drawImage(art[2],-s/2,-s/2,s,s);ctx.restore()}
    }
+   if(overlay)ctx.drawImage(overlay,0,0);
    if(guide){ctx.strokeStyle='#9cff60';ctx.lineWidth=1.7;ctx.strokeRect(...guide.map((v,i)=>v*(i%2?H:W)))}
  };
 }

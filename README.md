@@ -2,7 +2,7 @@
 
 Turn a webcam feed into four overlapping album covers. Frame part of the picture with your index fingers, then pinch to place a cover. The box stays where you put it while the video inside keeps moving.
 
-**[Launch Box Set](https://ramahabir.github.io/box-set/)** · [Download the offline app](https://github.com/Ramahabir/box-set/releases/download/v1.1.0/Box-Set.html) · [Get the source ZIP](https://github.com/Ramahabir/box-set/releases/download/v1.1.0/Box-Set-Source.zip) · [Watch the v1.0 effects preview](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Preview.mp4)
+**[Launch Box Set](https://ramahabir.github.io/box-set/)** · [Download the offline app](https://github.com/Ramahabir/box-set/releases/download/v1.2.0/Box-Set.html) · [Get the source ZIP](https://github.com/Ramahabir/box-set/releases/download/v1.2.0/Box-Set-Source.zip) · [Watch the v1.0 effects preview](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Preview.mp4)
 
 ## Try it in a minute
 
@@ -12,6 +12,8 @@ Turn a webcam feed into four overlapping album covers. Frame part of the picture
 4. Select **Play sequence** to try all four effects in about 14 seconds. **Stop camera** returns you to the opening screen.
 
 To use a local photo or video with your camera off, drag it onto the page. Select **Close media** when you're done.
+
+Select **Christmas** or press **C** to turn on falling snow and a Santa hat that follows one face. Leave some room above your head so the whole hat fits. Use it on its own or with any cover. Both effects appear in snapshots and recordings.
 
 ## Use your hands
 
@@ -37,6 +39,7 @@ Imported videos loop silently and crop to fill the 16∶9 frame. Use the music n
 | Key | Action |
 | --- | --- |
 | **Space** | Place the next cover |
+| **C** | Toggle the Christmas filter |
 | **Z** / **R** | Undo the last box / clear all boxes |
 | **P** / **M** | Play or stop the sequence / toggle music |
 | **S** / **V** | Save a still / start or stop recording |
@@ -59,6 +62,7 @@ The first run builds **Box Set.html** and opens it in your browser. Press **Ctrl
 - [Gestures and timing](app/gestures.js) turn two fingertip positions into a rectangle and estimate motion between detections.
 - [Tracking](app/tracking.js) runs MediaPipe hand, face and foreground models in separate browser workers.
 - [Rendering](app/render.js) combines WebGL 2 color effects with [canvas lettering and face overlays](app/print.js). A simpler canvas renderer is available when WebGL 2 is unavailable.
+- The [Christmas filter](app/christmas.js) uses face landmarks to place the hat and the foreground mask to hide distant snow behind you.
 - [Playback and capture](app/main.js) handle media input, keyboard controls, sequencing and recording.
 
 ## Privacy and credits

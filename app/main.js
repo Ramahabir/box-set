@@ -8,6 +8,7 @@ let render,detectors={},mode='idle',video=null,stream=null,externalURL='',rev=0,
 let exposure=1,mask,head,faceAt=0,manual=null,dragStart=null,down=false,noteTimer;
 let layers=[],running=false,timeline=0,began=0,guide=null;
 let animation=0,requestId=0;
+let christmas,christmasOn=false;
 let clipTime=-1,lastPaint=-Infinity,recorder=null,clipStarted=0;
 const track=new Audio();track.preload='auto';track.loop=true;track.volume=.72;
 let mixer,audioBus,audioLink,soundOn=false,ownURL='';
@@ -72,6 +73,12 @@ function place(idx){
   const shape=valid(gesture.preview)?gesture.preview:standard[idx];
   pushBox(idx,shape);
 }
+function toggleChristmas(){
+  if(!christmas)christmas=new ChristmasFilter();
+  christmasOn=!christmasOn;
+  $('christmas').setAttribute('aria-pressed',String(christmasOn));
+  lastPaint=-Infinity;
+}
 function updateTracker(msg,kind){
   if(msg.ready||msg.seq!==seq||mode==='idle')return;
   if(msg.mask)mask=msg.mask;
@@ -80,7 +87,7 @@ function updateTracker(msg,kind){
     const f=pose(msg.face);
     if(video&&f){const xy=motionEstimator.advance(f,msg.time);f[0]=xy[0];f[1]=xy[1]}
     if(f){head=head&&Math.abs(head[0]-f[0])<.08?mix(head,f,.74):f;faceAt=now()}
-    else if(now()-faceAt>400)head=null;
+    else if(now()-faceAt>(christmasOn?230:400))head=null;
   }
   if(kind==='hands'&&(mode==='camera'||mode==='video')){
     const committed=gesture.observe(motionEstimator.setTips(msg.hands,msg.time),now());
@@ -89,6 +96,7 @@ function updateTracker(msg,kind){
 }
 function trackerError(kind,err){
   console.warn(kind+' tracking unavailable',err);
+  if(kind==='face')head=null;
   if(mode!=='idle')notify(kind==='hands'?'Hand tracking unavailable. Drag to add a box.':'Using simplified effects.',4200);
 }
 function checkFrame(t){
@@ -102,15 +110,15 @@ function checkFrame(t){
     }
     return;
   }
-  const glasses=layers.some(l=>l.kind===1);
-  const poseNeeded=face?.wants(t,rev,glasses?40:230);
+  const trackHead=christmasOn||layers.some(l=>l.kind===1);
+  const poseNeeded=face?.wants(t,rev,trackHead?40:230);
   const handsNeeded=!running&&hands?.wants(t,rev,31);
   if(handsNeeded||poseNeeded){
     lowCtx.drawImage(src,0,0,480,270);
     if(handsNeeded)hands.send(low,t,rev,seq);
     if(poseNeeded)face.send(low,t,rev,seq);
   }
-  if(segment?.wants(t,rev,layers.length?36:200)){
+  if(segment?.wants(t,rev,layers.length?36:christmasOn?85:200)){
     segCtx.drawImage(src,0,0,320,180);
     segment.send(seg,t,rev,seq);
   }
@@ -127,7 +135,7 @@ function drawMedia(input,mirror=false){
 function frameLoop(t){
   if(mode==='idle')return;
   animation=requestAnimationFrame(frameLoop);
-  const still=!running&&!video&&!recorder&&!down;
+  const still=!running&&!video&&!recorder&&!down&&!christmasOn;
   if(t-lastPaint<(still?75:1000/32)&&t>=lastPaint)return;
   lastPaint=t;
   if(video&&video.readyState>=2&&clipTime!==video.currentTime){
@@ -142,7 +150,8 @@ function frameLoop(t){
   checkFrame(t);
   if(gesture.preview&&t-gesture.last>1000)gesture.preview=null;
   const box=down?manual:guide||gesture.preview;
-  render(src,rev,layers,box,t,mask,head,exposure);
+  const overlay=christmasOn?christmas.draw(t,head,mask):null;
+  render(src,rev,layers,box,t,mask,head,exposure,overlay);
   if(recorder?.state==='recording'){const value=stamp(Math.max(0,(t-clipStarted)/1000),true);if(value!==$('clock').querySelector('span').textContent)label('clock',value)}
 }
 function forgetMedia(){
@@ -162,6 +171,7 @@ function swap(newMode,media,url='',cameraStream=null){
   forgetMedia();mode=newMode;stream=cameraStream;externalURL=url;
   layers=[];manual=dragStart=null;down=false;stopSequence(true);
   if(mode==='idle'){
+    if(christmasOn)toggleChristmas();
     if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
     for(const detector of Object.values(detectors))detector.worker.terminate();
     detectors={};
@@ -323,6 +333,7 @@ function pointer(e){
 }
 function bind(){
   $('camera').onclick=camera;$('music').onclick=()=>dialog('songs');
+  $('christmas').onclick=toggleChristmas;
   for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
   for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{
     const r=d.getBoundingClientRect();
@@ -366,7 +377,7 @@ function bind(){
     const k=e.key.toLowerCase();
     const shortcuts={
       ' ':()=>nextBox(valid(gesture.preview)?gesture.preview:standard[((layers.at(-1)?.kind??-1)+1)%4]),
-      z:()=>undo(),r:()=>undo(true),p:playSequence,f:full,s:snapshot,v:record,m:toggleSound,
+      z:()=>undo(),r:()=>undo(true),p:playSequence,f:full,s:snapshot,v:record,m:toggleSound,c:toggleChristmas,
     };
     if(k>='1'&&k<='4'&&k.length===1)place(Number(k)-1);
     else if(Object.hasOwn(shortcuts,k)){e.preventDefault();shortcuts[k]()}

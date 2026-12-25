@@ -47,9 +47,14 @@ async function loadFont(){
 }
 function pose(f){
  if(!f)return null;
- const [left,right,nose,a,b]=f;
+ const [left,right,nose,a,b,chin,forehead]=f;
  const theta=Math.atan2((right[1]-left[1])*H,(right[0]-left[0])*W);
  const width=Math.hypot((a[0]-b[0])*W,(a[1]-b[1])*H);
  const x=(left[0]+right[0])*.5,y=(left[1]+right[1])*.5;
- return [x*.87+nose[0]*.13,y,width*1.55,theta];
+ // The forehead and chin keep the brim fitted when turning or nodding.
+ const height=dist(chin,forehead);
+ const faceWidth=Math.max(width,height*.76);
+ const foreheadHeight=(y-forehead[1])*H*Math.cos(theta)-(x-forehead[0])*W*Math.sin(theta);
+ const brimOffset=clamp(foreheadHeight-faceWidth*.135,faceWidth*.2,faceWidth*.42);
+ return [x*.87+nose[0]*.13,y,width*1.55,theta,faceWidth,brimOffset];
 }
