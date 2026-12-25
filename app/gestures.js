@@ -5,10 +5,13 @@ const dist=(a,b)=>Math.hypot((a[0]-b[0])*W,(a[1]-b[1])*H);
 const mix=(a,b,r)=>a.map((v,i)=>v+(b[i]-v)*r);
 const shift=(a,b)=>Math.max(...a.map((v,i)=>Math.abs(b[i]-v)));
 const CHRISTMAS=4;
+// Placement order is independent of the renderer's effect IDs.
+const effectOrder=[CHRISTMAS,0,1,2,3];
 const christmasBox=[.29,.03,.42,.795];
 const standard=[[.254,.102,.532,.709],[.33,.087,.348,.733],[.24,.106,.456,.675],[.349,.055,.355,.739],christmasBox];
 function nextKind(layers){
-  return ((layers.at(-1)?.kind??-1)+1)%standard.length;
+  const previous=effectOrder.indexOf(layers.at(-1)?.kind);
+  return effectOrder[(previous+1)%effectOrder.length];
 }
 // A pinch or a short steady hold commits a layer. The corners must move
 // before another hold can fire, even when tracking drops for a few frames.
@@ -46,9 +49,9 @@ class Gesture {
 }
 const duration=14+14/30;
 const cues=[1.38,4.92,8.20,11.59,13.10];
-const stageBoxes=[[.255,.104,.531,.708],[.537,.083,.328,.725],[.186,.115,.461,.652],[.54,.029,.358,.708],christmasBox];
+const stageBoxes=[christmasBox,[.255,.104,.531,.708],[.537,.083,.328,.725],[.186,.115,.461,.652],[.54,.029,.358,.708]];
 // Use a tighter layout for still images dropped onto the stage.
-const stillBoxes=[[.255,.104,.531,.708],[.377,.081,.351,.725],[.186,.115,.461,.652],[.418,.04,.358,.708],christmasBox];
+const stillBoxes=[christmasBox,[.255,.104,.531,.708],[.377,.081,.351,.725],[.186,.115,.461,.652],[.418,.04,.358,.708]];
 function sequence(t,still){
   const stamps=still?stillBoxes:stageBoxes;
   const frames=[
@@ -66,7 +69,10 @@ function sequence(t,still){
   const s=clamp((t-a[0])/(b[0]-a[0]||1));
   let guide=mix(a[1],b[1],s*s*(3-2*s));
   guide=guide.map((x,i)=>x+.0024*Math.sin(9*t+7*i)+.0021*Math.sin(5.7*t+i));
-  const layers=stamps.map((box,kind)=>({box,kind})).filter(l=>cues[l.kind]<=t);
+  const layers=[];
+  for(let index=0;index<cues.length && cues[index]<=t;index++){
+    layers.push({box:stamps[index],kind:effectOrder[index]});
+  }
   return {layers,guide};
 }
 

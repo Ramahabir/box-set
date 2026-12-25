@@ -28,7 +28,7 @@ function status(){
   icon('camera',active?'stop':'camera');
   $('undo').disabled=$('clear').disabled=!layers.length&&!running&&!timeline;
   presets.forEach((el,i)=>{
-    const active=layers.at(-1)?.kind===i;
+    const active=layers.at(-1)?.kind===effectOrder[i];
     el.classList.toggle('current',active);el.setAttribute('aria-pressed',String(active));
   });
   icon('play',running?'stop':'play');label('play',running?'Stop sequence':'Play sequence');
@@ -348,7 +348,7 @@ function bind(){
     if(soundOn&&isFinite(track.duration))track.currentTime=t%track.duration;
     changeSequence(t);status();wake();
   };
-  presets.forEach((el,i)=>el.onclick=()=>place(i));
+  presets.forEach((el,i)=>el.onclick=()=>place(effectOrder[i]));
   output.addEventListener('pointerdown',e=>{
     if(e.button!==0||!e.isPrimary)return;
     output.setPointerCapture(e.pointerId);
@@ -377,7 +377,7 @@ function bind(){
       ' ':()=>place(nextKind(layers)),
       z:()=>undo(),r:()=>undo(true),p:playSequence,f:full,s:snapshot,v:record,m:toggleSound,c:()=>place(CHRISTMAS),
     };
-    if(k>='1'&&k<=String(standard.length)&&k.length===1)place(Number(k)-1);
+    if(k>='1'&&k<=String(effectOrder.length)&&k.length===1)place(effectOrder[Number(k)-1]);
     else if(Object.hasOwn(shortcuts,k)){e.preventDefault();shortcuts[k]()}
   });
   window.addEventListener('pagehide',()=>swap('idle'));

@@ -2,7 +2,7 @@
 
 Layer four album covers and a snowy Christmas scene over your webcam feed. Frame part of the picture with your index fingers, then pinch to place a box. The box stays where you put it while the video inside keeps moving.
 
-**[Launch Box Set](https://ramahabir.github.io/box-set/)** · [Download the offline app](https://github.com/Ramahabir/box-set/releases/download/v1.2.1/Box-Set.html) · [Get the source ZIP](https://github.com/Ramahabir/box-set/releases/download/v1.2.1/Box-Set-Source.zip) · [Watch the v1.0 effects preview](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Preview.mp4)
+**[Launch Box Set](https://ramahabir.github.io/box-set/)** · [Download the offline app](https://github.com/Ramahabir/box-set/releases/download/v1.2.2/Box-Set.html) · [Get the source ZIP](https://github.com/Ramahabir/box-set/releases/download/v1.2.2/Box-Set-Source.zip) · [Watch the v1.0 effects preview](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Preview.mp4)
 
 ## Try it in a minute
 
@@ -13,7 +13,7 @@ Layer four album covers and a snowy Christmas scene over your webcam feed. Frame
 
 To use a local photo or video with your camera off, drag it onto the page. Select **Close media** when you're done.
 
-**Christmas** comes after Justin Bieber. To place it directly, select **Christmas** or press **5** or **C**. Snow and the face-tracked Santa hat appear only inside the box. Leave room above your head within the rectangle for the whole hat.
+**Christmas** comes first. To place it directly, select **Christmas** or press **1** or **C**. Snow and the face-tracked Santa hat appear only inside the box. Leave room above your head within the rectangle for the whole hat.
 
 ## Use your hands
 
@@ -23,11 +23,11 @@ For a timed performance, press **P** and move your face to meet each box. The se
 
 | Key | Preset | Effect | Where to move on screen |
 | --- | --- | --- | --- |
-| **1** | Silk Sonic | Sepia print, double border and vintage lettering | Center at 1.38 s |
-| **2** | Steve Lacy | Red portrait, blue backdrop and face-tracked horned glasses | Right at 4.92 s |
-| **3** | Daniel Caesar | Grainy blue exposure with bright cyan highlights | Left at 8.20 s |
-| **4** | Justin Bieber | Red portrait with hand-drawn *Changes* lettering | Right at 11.59 s |
-| **5** | Christmas | Falling snow and a Santa hat that follows one face | Center at 13.10 s |
+| **1** | Christmas | Falling snow and a Santa hat that follows one face | Center at 1.38 s |
+| **2** | Silk Sonic | Sepia print, double border and vintage lettering | Center at 4.92 s |
+| **3** | Steve Lacy | Red portrait, blue backdrop and face-tracked horned glasses | Right at 8.20 s |
+| **4** | Daniel Caesar | Grainy blue exposure with bright cyan highlights | Left at 11.59 s |
+| **5** | Justin Bieber | Red portrait with hand-drawn *Changes* lettering | Right at 13.10 s |
 
 Keep both fingertips in view and use soft light from the front. On slower devices, the guide may trail fast movements. Hold your pose briefly, press **Space** to place the current box, or draw it with the mouse.
 

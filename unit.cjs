@@ -6,11 +6,13 @@ const {Gesture,Motion,sequence,duration,nextKind,standard}=eval(code+'\n;({Gestu
 for(const still of [false,true]){
   const samples=[0,1.7,5.1,8.5,12,13.09,13.1,14.4].map(t=>sequence(t,still).layers.length);
   assert.deepEqual(samples,[0,1,2,3,4,4,5,5]);
-  const before=sequence(12,still).layers;
-  const after=sequence(13.1,still).layers;
-  assert.equal(nextKind(before),4);
-  assert.deepEqual(after,[...before,{kind:4,box:standard[4]}]);
-  assert.equal(nextKind(after),0);
+  const order=[4,0,1,2,3];
+  assert.deepEqual(sequence(1.38,still).layers,[{kind:4,box:standard[4]}]);
+  const completed=sequence(13.1,still).layers;
+  assert.deepEqual(completed.map(layer=>layer.kind),order);
+  for(let i=0;i<=order.length;i++){
+    assert.equal(nextKind(completed.slice(0,i)),order[i%order.length]);
+  }
   assert(standard[4][2]<1 && standard[4][3]<1);
 }
 assert.equal(Math.round(duration*30),434);
