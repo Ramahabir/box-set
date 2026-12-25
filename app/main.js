@@ -8,7 +8,7 @@ let render,detectors={},mode='idle',video=null,stream=null,externalURL='',rev=0,
 let exposure=1,mask,head,faceAt=0,manual=null,dragStart=null,down=false,noteTimer;
 let layers=[],running=false,timeline=0,began=0,guide=null;
 let animation=0,requestId=0;
-let christmas,christmasOn=false;
+let christmas;
 let clipTime=-1,lastPaint=-Infinity,recorder=null,clipStarted=0;
 const track=new Audio();track.preload='auto';track.loop=true;track.volume=.72;
 let mixer,audioBus,audioLink,soundOn=false,ownURL='';
@@ -60,9 +60,9 @@ function pushBox(kind,box){
   if(!valid(box))return;
   if(running||timeline){if(running&&soundOn)setSound(false);stopSequence(true)}
   gesture.lock(box,now());
-  layers=[...layers.slice(-3),{kind,box:box.slice()}];status();
+  layers=[...layers.slice(1-standard.length),{kind,box:box.slice()}];status();
 }
-function nextBox(box){pushBox(((layers.at(-1)?.kind??-1)+1)%4,box)}
+function nextBox(box){pushBox(nextKind(layers),box)}
 function undo(all=false){
   if(running&&soundOn)setSound(false);
   stopSequence(true);manual=dragStart=null;down=false;
@@ -73,11 +73,8 @@ function place(idx){
   const shape=valid(gesture.preview)?gesture.preview:standard[idx];
   pushBox(idx,shape);
 }
-function toggleChristmas(){
-  if(!christmas)christmas=new ChristmasFilter();
-  christmasOn=!christmasOn;
-  $('christmas').setAttribute('aria-pressed',String(christmasOn));
-  lastPaint=-Infinity;
+function hasChristmas(){
+  return layers.some(layer=>layer.kind===CHRISTMAS);
 }
 function updateTracker(msg,kind){
   if(msg.ready||msg.seq!==seq||mode==='idle')return;
@@ -87,7 +84,7 @@ function updateTracker(msg,kind){
     const f=pose(msg.face);
     if(video&&f){const xy=motionEstimator.advance(f,msg.time);f[0]=xy[0];f[1]=xy[1]}
     if(f){head=head&&Math.abs(head[0]-f[0])<.08?mix(head,f,.74):f;faceAt=now()}
-    else if(now()-faceAt>(christmasOn?230:400))head=null;
+    else if(now()-faceAt>(hasChristmas()?230:400))head=null;
   }
   if(kind==='hands'&&(mode==='camera'||mode==='video')){
     const committed=gesture.observe(motionEstimator.setTips(msg.hands,msg.time),now());
@@ -110,7 +107,7 @@ function checkFrame(t){
     }
     return;
   }
-  const trackHead=christmasOn||layers.some(l=>l.kind===1);
+  const trackHead=layers.some(l=>l.kind===1||l.kind===CHRISTMAS);
   const poseNeeded=face?.wants(t,rev,trackHead?40:230);
   const handsNeeded=!running&&hands?.wants(t,rev,31);
   if(handsNeeded||poseNeeded){
@@ -118,7 +115,7 @@ function checkFrame(t){
     if(handsNeeded)hands.send(low,t,rev,seq);
     if(poseNeeded)face.send(low,t,rev,seq);
   }
-  if(segment?.wants(t,rev,layers.length?36:christmasOn?85:200)){
+  if(segment?.wants(t,rev,layers.length?36:200)){
     segCtx.drawImage(src,0,0,320,180);
     segment.send(seg,t,rev,seq);
   }
@@ -135,7 +132,7 @@ function drawMedia(input,mirror=false){
 function frameLoop(t){
   if(mode==='idle')return;
   animation=requestAnimationFrame(frameLoop);
-  const still=!running&&!video&&!recorder&&!down&&!christmasOn;
+  const still=!running&&!video&&!recorder&&!down&&!hasChristmas();
   if(t-lastPaint<(still?75:1000/32)&&t>=lastPaint)return;
   lastPaint=t;
   if(video&&video.readyState>=2&&clipTime!==video.currentTime){
@@ -150,7 +147,7 @@ function frameLoop(t){
   checkFrame(t);
   if(gesture.preview&&t-gesture.last>1000)gesture.preview=null;
   const box=down?manual:guide||gesture.preview;
-  const overlay=christmasOn?christmas.draw(t,head,mask):null;
+  const overlay=hasChristmas()?christmas.draw(t,head,mask,layers):null;
   render(src,rev,layers,box,t,mask,head,exposure,overlay);
   if(recorder?.state==='recording'){const value=stamp(Math.max(0,(t-clipStarted)/1000),true);if(value!==$('clock').querySelector('span').textContent)label('clock',value)}
 }
@@ -171,7 +168,6 @@ function swap(newMode,media,url='',cameraStream=null){
   forgetMedia();mode=newMode;stream=cameraStream;externalURL=url;
   layers=[];manual=dragStart=null;down=false;stopSequence(true);
   if(mode==='idle'){
-    if(christmasOn)toggleChristmas();
     if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
     for(const detector of Object.values(detectors))detector.worker.terminate();
     detectors={};
@@ -197,8 +193,11 @@ let preparing;
 function prepare(){
   if(!preparing)preparing=loadFont().then(()=>{
     track.src=asset('song');
+    // Decode before placement so the first Christmas frame includes the hat.
+    christmas=new ChristmasFilter();
     const art=[silkPrint(),redPrint(),...geminiPrint()];
     render=webRenderer(output,art)||softwareRenderer(output,art);
+    return christmas.hat.decode().catch(()=>{});
   }).catch(e=>{preparing=null;throw e});
   return preparing;
 }
@@ -333,7 +332,6 @@ function pointer(e){
 }
 function bind(){
   $('camera').onclick=camera;$('music').onclick=()=>dialog('songs');
-  $('christmas').onclick=toggleChristmas;
   for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
   for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{
     const r=d.getBoundingClientRect();
@@ -376,10 +374,10 @@ function bind(){
     if(mode==='idle'||e.altKey||e.ctrlKey||e.metaKey||e.repeat||document.querySelector('dialog[open]'))return;
     const k=e.key.toLowerCase();
     const shortcuts={
-      ' ':()=>nextBox(valid(gesture.preview)?gesture.preview:standard[((layers.at(-1)?.kind??-1)+1)%4]),
-      z:()=>undo(),r:()=>undo(true),p:playSequence,f:full,s:snapshot,v:record,m:toggleSound,c:toggleChristmas,
+      ' ':()=>place(nextKind(layers)),
+      z:()=>undo(),r:()=>undo(true),p:playSequence,f:full,s:snapshot,v:record,m:toggleSound,c:()=>place(CHRISTMAS),
     };
-    if(k>='1'&&k<='4'&&k.length===1)place(Number(k)-1);
+    if(k>='1'&&k<=String(standard.length)&&k.length===1)place(Number(k)-1);
     else if(Object.hasOwn(shortcuts,k)){e.preventDefault();shortcuts[k]()}
   });
   window.addEventListener('pagehide',()=>swap('idle'));

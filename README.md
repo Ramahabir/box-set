@@ -1,19 +1,19 @@
 # Box Set
 
-Turn a webcam feed into four overlapping album covers. Frame part of the picture with your index fingers, then pinch to place a cover. The box stays where you put it while the video inside keeps moving.
+Layer four album covers and a snowy Christmas scene over your webcam feed. Frame part of the picture with your index fingers, then pinch to place a box. The box stays where you put it while the video inside keeps moving.
 
-**[Launch Box Set](https://ramahabir.github.io/box-set/)** · [Download the offline app](https://github.com/Ramahabir/box-set/releases/download/v1.2.0/Box-Set.html) · [Get the source ZIP](https://github.com/Ramahabir/box-set/releases/download/v1.2.0/Box-Set-Source.zip) · [Watch the v1.0 effects preview](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Preview.mp4)
+**[Launch Box Set](https://ramahabir.github.io/box-set/)** · [Download the offline app](https://github.com/Ramahabir/box-set/releases/download/v1.2.1/Box-Set.html) · [Get the source ZIP](https://github.com/Ramahabir/box-set/releases/download/v1.2.1/Box-Set-Source.zip) · [Watch the v1.0 effects preview](https://github.com/Ramahabir/box-set/releases/download/v1.0.0/Box-Set-Preview.mp4)
 
 ## Try it in a minute
 
 1. [Open Box Set](https://ramahabir.github.io/box-set/) in a recent version of Chrome or Edge. For offline use, download **Box-Set.html** and open it locally.
 2. Select **Start camera** and allow camera access. The effects and recording controls appear with your video.
-3. Drag diagonally across the picture to add a box, or select an artist to apply a particular look. The four most recent boxes stay visible.
-4. Select **Play sequence** to try all four effects in about 14 seconds. **Stop camera** returns you to the opening screen.
+3. Drag diagonally across the picture to add a box, or select a preset to apply a particular look. The five most recent boxes stay visible. Where they overlap, the newest box wins.
+4. Select **Play sequence** to try all five effects in about 14 seconds. **Stop camera** returns you to the opening screen.
 
 To use a local photo or video with your camera off, drag it onto the page. Select **Close media** when you're done.
 
-Select **Christmas** or press **C** to turn on falling snow and a Santa hat that follows one face. Leave some room above your head so the whole hat fits. Use it on its own or with any cover. Both effects appear in snapshots and recordings.
+**Christmas** comes after Justin Bieber. To place it directly, select **Christmas** or press **5** or **C**. Snow and the face-tracked Santa hat appear only inside the box. Leave room above your head within the rectangle for the whole hat.
 
 ## Use your hands
 
@@ -21,12 +21,13 @@ With the camera running, raise both index fingers to mark opposite corners of th
 
 For a timed performance, press **P** and move your face to meet each box. The sequence uses preset positions. Drag on the picture to take over manually.
 
-| Key | Cover | Effect | Where to move on screen |
+| Key | Preset | Effect | Where to move on screen |
 | --- | --- | --- | --- |
 | **1** | Silk Sonic | Sepia print, double border and vintage lettering | Center at 1.38 s |
 | **2** | Steve Lacy | Red portrait, blue backdrop and face-tracked horned glasses | Right at 4.92 s |
 | **3** | Daniel Caesar | Grainy blue exposure with bright cyan highlights | Left at 8.20 s |
 | **4** | Justin Bieber | Red portrait with hand-drawn *Changes* lettering | Right at 11.59 s |
+| **5** | Christmas | Falling snow and a Santa hat that follows one face | Center at 13.10 s |
 
 Keep both fingertips in view and use soft light from the front. On slower devices, the guide may trail fast movements. Hold your pose briefly, press **Space** to place the current box, or draw it with the mouse.
 
@@ -38,8 +39,8 @@ Imported videos loop silently and crop to fill the 16∶9 frame. Use the music n
 
 | Key | Action |
 | --- | --- |
-| **Space** | Place the next cover |
-| **C** | Toggle the Christmas filter |
+| **Space** | Place the next box |
+| **C** | Place a Christmas box |
 | **Z** / **R** | Undo the last box / clear all boxes |
 | **P** / **M** | Play or stop the sequence / toggle music |
 | **S** / **V** | Save a still / start or stop recording |

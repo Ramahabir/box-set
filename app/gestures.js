@@ -4,7 +4,12 @@ const valid=b=>b&&b[2]>.073&&b[3]>.12;
 const dist=(a,b)=>Math.hypot((a[0]-b[0])*W,(a[1]-b[1])*H);
 const mix=(a,b,r)=>a.map((v,i)=>v+(b[i]-v)*r);
 const shift=(a,b)=>Math.max(...a.map((v,i)=>Math.abs(b[i]-v)));
-const standard=[[.254,.102,.532,.709],[.33,.087,.348,.733],[.24,.106,.456,.675],[.349,.055,.355,.739]];
+const CHRISTMAS=4;
+const christmasBox=[.29,.03,.42,.795];
+const standard=[[.254,.102,.532,.709],[.33,.087,.348,.733],[.24,.106,.456,.675],[.349,.055,.355,.739],christmasBox];
+function nextKind(layers){
+  return ((layers.at(-1)?.kind??-1)+1)%standard.length;
+}
 // A pinch or a short steady hold commits a layer. The corners must move
 // before another hold can fire, even when tracking drops for a few frames.
 class Gesture {
@@ -40,10 +45,10 @@ class Gesture {
   }
 }
 const duration=14+14/30;
-const cues=[1.38,4.92,8.20,11.59];
-const stageBoxes=[[.255,.104,.531,.708],[.537,.083,.328,.725],[.186,.115,.461,.652],[.54,.029,.358,.708]];
+const cues=[1.38,4.92,8.20,11.59,13.10];
+const stageBoxes=[[.255,.104,.531,.708],[.537,.083,.328,.725],[.186,.115,.461,.652],[.54,.029,.358,.708],christmasBox];
 // Use a tighter layout for still images dropped onto the stage.
-const stillBoxes=[[.255,.104,.531,.708],[.377,.081,.351,.725],[.186,.115,.461,.652],[.418,.04,.358,.708]];
+const stillBoxes=[[.255,.104,.531,.708],[.377,.081,.351,.725],[.186,.115,.461,.652],[.418,.04,.358,.708],christmasBox];
 function sequence(t,still){
   const stamps=still?stillBoxes:stageBoxes;
   const frames=[
@@ -53,7 +58,8 @@ function sequence(t,still){
     [5.93,[.43,.073,.22,.45]],[6.67,[.24,.187,.101,.12]],[7.22,[.21,.075,.33,.62]],
     [8,stamps[2]],[8.55,stamps[2]],[9.12,[.19,.05,.44,.65]],[9.87,[.24,.23,.205,.24]],
     [10.47,[.368,.115,.23,.61]],[11.32,stamps[3]],[12.14,stamps[3]],
-    [12.86,[.413,.084,.32,.65]],[13.58,[.31,.167,.32,.45]],[14.17,[.265,.30,.25,.26]],[duration,[.186,.18,.09,.063]]
+    [12.48,[.44,.12,.29,.56]],[13.02,stamps[4]],[13.55,stamps[4]],
+    [14.17,[.265,.30,.25,.26]],[duration,[.186,.18,.09,.063]]
   ];
   const i=frames.findIndex(a=>a[0]>t);
   const a=frames[Math.max(0,i-1)],b=frames[i]||frames.at(-1);

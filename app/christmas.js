@@ -66,9 +66,9 @@ class ChristmasFilter {
     this.shadow = this.ctx.createRadialGradient(0, 0, 0, 0, 0, 520);
     this.shadow.addColorStop(0, '#180e1370');
     this.shadow.addColorStop(1, '#180e1300');
-    const vignette = this.ctx.createRadialGradient(W/2, H/2, 170, W/2, H/2, 750);
-    vignette.addColorStop(0, '#12305600');
-    vignette.addColorStop(1, '#13345e4d');
+    const vignette = this.ctx.createRadialGradient(0.5, 0.5, 0.14, 0.5, 0.5, 0.7);
+    vignette.addColorStop(0, '#659ec10a');
+    vignette.addColorStop(1, '#154378a6');
     this.vignette = vignette;
   }
 
@@ -92,12 +92,23 @@ class ChristmasFilter {
     ctx.restore();
   }
 
-  draw(time, head, mask) {
+  draw(time, head, mask, layers) {
     const ctx = this.ctx;
     const seconds = time / 1000;
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = this.vignette;
-    ctx.fillRect(0, 0, W, H);
+    // Shade each box locally. Snow and face coordinates stay in camera space
+    // so the renderer can crop them wherever the user places a box.
+    for (const {kind, box} of layers) {
+      if (kind !== CHRISTMAS) continue;
+      const [x, y, width, height] = box;
+      ctx.save();
+      ctx.translate(x * W, y * H);
+      ctx.scale(width * W, height * H);
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = this.vignette;
+      ctx.fillRect(0, 0, 1, 1);
+      ctx.restore();
+    }
     drawSnow(ctx, this.far, seconds, mask, head);
     if (head && this.hat.complete && this.hat.naturalWidth) this.drawHat(head);
     drawSnow(ctx, this.mid, seconds, null, head);

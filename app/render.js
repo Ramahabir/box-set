@@ -10,9 +10,9 @@ precision highp float;
 in vec2 uv;
 out vec4 outputPixel;
 uniform sampler2D footage,mask,title,changes,glasses,split,overlay;
-uniform bool hasOverlay;
-uniform vec4 boxes[4],guide,head;
-uniform int kinds[4],count,hasMask;
+const int maxBoxes=5;
+uniform vec4 boxes[maxBoxes],guide,head;
+uniform int kinds[maxBoxes],count,hasMask;
 uniform float seed,exposure;
 const vec2 dim=vec2(1280.,720.);
 float sat(float x){return clamp(x,0.,1.);}
@@ -34,12 +34,14 @@ void main(){
  vec3 base=texture(footage,uv).rgb;
  vec3 col=base;
  int id=-1;vec2 q=uv;
- for(int i=0;i<4;i++){
+ for(int i=0;i<maxBoxes;i++){
     if(i>=count)break;
     vec2 d=(uv-boxes[i].xy)/boxes[i].zw;
     if(inside(d)){q=d;id=kinds[i];}
  }
- if(id>=0){
+ if(id==4){
+   col=over(base,texture(overlay,uv));
+ }else if(id>=0){
    vec2 px=uv*dim;
    float n=noise(floor(px)+seed);
    float gn=noise(floor(px/1.9)+seed);
@@ -90,7 +92,6 @@ void main(){
      }
    }
  }
- if(hasOverlay)col=over(col,texture(overlay,uv));
  if(guide.z>0.){
    vec2 r=(abs(uv-guide.xy-.5*guide.zw)-.5*guide.zw)*dim;
    float e=abs(max(r.x,r.y));
@@ -113,7 +114,7 @@ function webRenderer(canvas,art){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.viewport(0,0,W,H);
  const samplers=['footage','mask','title','changes','glasses','split','overlay'];
- const u=Object.fromEntries([...samplers,'count','kinds','boxes','guide','seed','head','hasMask','hasOverlay','exposure'].map(key=>[key,gl.getUniformLocation(program,key)]));
+ const u=Object.fromEntries([...samplers,'count','kinds','boxes','guide','seed','head','hasMask','exposure'].map(key=>[key,gl.getUniformLocation(program,key)]));
  samplers.forEach((key,i)=>{
    gl.activeTexture(gl.TEXTURE0+i);let t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
@@ -142,7 +143,6 @@ function webRenderer(canvas,art){
       gl.activeTexture(gl.TEXTURE0+samplers.indexOf('overlay'));
       gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,overlay);
     }
-    gl.uniform1i(u.hasOverlay,overlay?1:0);
     gl.uniform1i(u.hasMask,mask?1:0);
     gl.uniform4fv(u.head,head?head.slice(0,4):[0,0,0,0]);
     gl.uniform1f(u.seed,Math.floor(time*.023)%1024);
@@ -169,6 +169,12 @@ function softwareRenderer(canvas,art){
    for(const {kind,box} of layers){
      let [x,y,w,h]=box.map((v,i)=>Math.floor(v*(i%2?H:W)));
      if(w<1||h<1)continue;
+     if(kind===CHRISTMAS){
+       // Each box starts from the source, covering any older look beneath it.
+       ctx.drawImage(src,x,y,w,h,x,y,w,h);
+       ctx.drawImage(overlay,x,y,w,h,x,y,w,h);
+       continue;
+     }
      const frame=ctx.createImageData(w,h),d=frame.data;
      for(let j=0,b=0;j<h;j++)for(let i=0;i<w;i++,b+=4){
        const k=4*((j+y)*W+i+x);
@@ -186,7 +192,6 @@ function softwareRenderer(canvas,art){
      if(kind===0||kind===3)ctx.drawImage(art[kind===0?0:1],x,y,w,h);
      if(kind===1&&head){const [a,b,s,r]=head;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.translate(a*W,b*H);ctx.rotate(r);ctx.drawImage(art[2],-s/2,-s/2,s,s);ctx.restore()}
    }
-   if(overlay)ctx.drawImage(overlay,0,0);
    if(guide){ctx.strokeStyle='#9cff60';ctx.lineWidth=1.7;ctx.strokeRect(...guide.map((v,i)=>v*(i%2?H:W)))}
  };
 }
